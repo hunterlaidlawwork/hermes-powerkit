@@ -201,6 +201,8 @@ fn write_marker_at(root: &Path, marker: &TokenMarker) -> Result<(), String> {
 }
 
 fn write_atomic(path: &Path, bytes: &[u8], mode: u32) -> Result<(), String> {
+    #[cfg(not(unix))]
+    let _ = mode;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("create {}: {e}", parent.display()))?;
     }

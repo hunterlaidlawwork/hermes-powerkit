@@ -24,7 +24,7 @@ eframe = "0.38"
 egui = "0.38"
 flate2 = "1"
 sha2 = "0.10"
-rusqlite = "0.44"
+rusqlite = { version = "0.44", features = ["bundled"] }
 hermes-rules = { path = "rules" }
 
 [profile.release]
