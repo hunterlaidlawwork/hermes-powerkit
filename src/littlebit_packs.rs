@@ -164,6 +164,29 @@ fn stage_default_profile(hermes_dir: &Path, staging: &Path) -> Result<(), String
             let _ = std::os::unix::fs::symlink(&shared, &link);
         }
     }
+    #[cfg(not(unix))]
+    {
+        // Windows has no symlink without extra privilege: copy the tree so the staged
+        // default profile still carries its skills.
+        if shared.is_dir() {
+            let _ = copy_dir_all(&shared, &link);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let to = dst.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir_all(&entry.path(), &to)?;
+        } else {
+            fs::copy(entry.path(), &to)?;
+        }
+    }
     Ok(())
 }
 
